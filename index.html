@@ -266,6 +266,31 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
 .focus-fullscreen-rotator.has-dock.rotate-270{padding-bottom:2rem;padding-left:9.5rem}
 .focus-fullscreen-rotator.has-dock.rotate-180{padding-bottom:2rem;padding-top:9.5rem}
 </style>
+<style id="timerSizeCss">
+/* Focus timer: Full / Small */
+#focusFullscreen.focus-compact{inset:auto;top:auto;left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(88vw,320px);height:auto;overflow:hidden;border-radius:20px;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.65)}
+#focusFullscreen.focus-compact #focusFullscreenMinimal{min-height:0;padding:3.6rem 1rem 1rem}
+#focusFullscreen.focus-compact .focus-fullscreen-rotator{position:static!important;width:auto!important;height:auto!important;transform:none!important;padding:0!important;pointer-events:auto}
+#focusFullscreen.focus-compact #focusFullscreenMinimalDisplay{font-size:2.6rem}
+#focusFullscreen.focus-compact #focusFullscreenTask{margin-top:.5rem;font-size:.8rem;max-height:3.4rem}
+#focusFullscreen.focus-compact .focus-rot-btn{display:none}
+#focusFullscreen.focus-compact #focusFullscreenMinimal>button:first-child{top:.6rem;left:.6rem;padding:.35rem .7rem}
+#focusFullscreen.focus-compact #focusFullscreenMinimal>div.absolute{top:.6rem;right:.6rem}
+#focusFullscreen.focus-compact #focusGeneratedSessionControls{position:static;margin-top:.75rem;border-top:0;background:transparent;padding:0;backdrop-filter:none;box-shadow:none}
+#focusFullscreen.focus-compact #focusSessionStatus{display:none}
+/* Practice timer: Small / Normal / Full */
+.psz-btn{padding:6px 10px;border-radius:10px;font-size:11px;font-weight:800;border:1px solid rgba(255,255,255,.15);background:#18181b;color:#e4e4e7}
+.psz-btn.on{background:#e11d48;border-color:#fb7185;color:#fff}
+#practiceModal.pm-full{padding:0;background:#050507;backdrop-filter:none;align-items:stretch}
+#practiceModal.pm-full>div{max-width:none;width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0;display:flex;flex-direction:column;justify-content:center;padding:1.25rem}
+#practiceModal.pm-full #practiceHeader{position:absolute;top:1rem;left:1rem;right:1rem}
+#practiceModal.pm-full #practiceClock{font-size:clamp(3.5rem,20vw,13rem);line-height:1}
+#practiceModal.pm-full #practiceRunPlan{display:none}
+#practiceModal.pm-mini{background:transparent;backdrop-filter:none;pointer-events:none;align-items:flex-end;justify-content:flex-end;padding:12px}
+#practiceModal.pm-mini>div{pointer-events:auto;max-width:280px;width:100%;max-height:none;overflow:visible;padding:.75rem;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+#practiceModal.pm-mini #practiceHeader,#practiceModal.pm-mini #practiceRunPlan,#practiceModal.pm-mini #practiceRunStatus{display:none}
+#practiceModal.pm-mini #practiceClock{font-size:2.4rem}
+</style>
 <style id="prCss">
 .cr-btn{transition:background-color .12s,border-color .12s,color .12s}
 .cr-btn.on{background:#e11d48!important;border-color:#fb7185!important;color:#fff!important;box-shadow:0 0 12px rgba(225,29,72,.45)}
@@ -441,6 +466,7 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
           <button type="button" id="quickFocusStartPause" onclick="toggleQuickFocusTimer()" class="px-3 py-2 rounded-lg text-xs font-extrabold bg-rose-600 text-white hover:bg-rose-500 transition">▶ Start</button>
           <button type="button" onclick="openFocusFullscreen()" class="px-3 py-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-100 border border-white/15 hover:bg-zinc-700 transition">⛶ Full Screen</button>
           <button type="button" onclick="resetQuickFocusTimer()" class="px-3 py-2 rounded-lg text-xs font-bold surface-sub text-zinc-200 hover:border-white/30 transition">↺ Reset</button>
+          <button type="button" onclick="TimerAlert.test()" class="px-3 py-2 rounded-lg text-xs font-bold surface-sub text-zinc-200 hover:border-white/30 transition">📳 Test Alarm</button>
         </div>
       </div>
 
@@ -477,9 +503,10 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
     <div id="focusFullscreenMinimal" class="hidden min-h-full relative flex flex-col items-center justify-center px-5 py-8 text-center" onclick="toggleQuickFocusTimer()" role="button" tabindex="0" aria-label="Tap to pause or resume focus timer">
       <button type="button" onclick="event.stopPropagation(); closeFocusFullscreen()" class="absolute top-4 left-4 z-20 px-4 py-2 rounded-xl bg-zinc-900/95 border border-zinc-700 text-zinc-100 text-xs sm:text-sm font-bold shadow-lg" aria-label="Back to study planner">← Back</button>
       <div class="absolute top-4 right-4 z-10 flex items-center gap-2" onclick="event.stopPropagation()" role="group" aria-label="Timer rotation controls">
-        <button type="button" onclick="rotateFocusDisplay(-90)" class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 text-xs font-bold" aria-label="Rotate timer left">↶</button>
-        <button type="button" onclick="rotateFocusDisplay(90)" class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 text-xs font-bold" aria-label="Rotate timer right">↷</button>
-        <button type="button" onclick="rotateFocusDisplay(0)" class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 text-xs font-bold">Auto</button>
+        <button type="button" id="focusSizeBtn" onclick="toggleFocusSize()" class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 text-xs font-bold" aria-label="Timer ko full screen ya chhota karo">⤡ Small</button>
+        <button type="button" onclick="rotateFocusDisplay(-90)" class="focus-rot-btn px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 text-xs font-bold" aria-label="Rotate timer left">↶</button>
+        <button type="button" onclick="rotateFocusDisplay(90)" class="focus-rot-btn px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 text-xs font-bold" aria-label="Rotate timer right">↷</button>
+        <button type="button" onclick="rotateFocusDisplay(0)" class="focus-rot-btn px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 text-xs font-bold">Auto</button>
       </div>
       <div id="focusFullscreenRotator" class="focus-fullscreen-rotator">
         <div id="focusFullscreenMinimalDisplay" class="text-7xl sm:text-9xl font-black tracking-tight tabular-nums text-emerald-300" role="timer" aria-live="off">00:25:00</div>
@@ -562,7 +589,7 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
   <!-- CHAPTER PRACTICE -->
   <div id="practiceModal" class="hidden fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Chapter practice">
     <div class="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-2xl border border-white/10 bg-[#0b0b0f] shadow-2xl p-4 space-y-3">
-      <div class="flex items-start justify-between gap-2">
+      <div id="practiceHeader" class="flex items-start justify-between gap-2">
         <div class="min-w-0"><h3 id="practiceTitle" class="text-base font-black text-white break-words"></h3><p id="practiceSub" class="text-xs text-amber-300 font-bold"></p></div>
         <button type="button" onclick="closeChapterPractice()" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold shrink-0">✕ Close</button>
       </div>
@@ -581,6 +608,11 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         <button type="button" onclick="startChapterPractice()" class="w-full px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-black hover:bg-emerald-500">▶ Start Practice Timer</button>
       </div>
       <div id="practiceRun" class="hidden space-y-3 text-center">
+        <div id="practiceSizeCtl" class="flex justify-center gap-1.5" role="group" aria-label="Timer size">
+          <button type="button" class="psz-btn" data-psz="mini" onclick="practiceSetSize('mini')">▭ Small</button>
+          <button type="button" class="psz-btn on" data-psz="normal" onclick="practiceSetSize('normal')">▣ Normal</button>
+          <button type="button" class="psz-btn" data-psz="full" onclick="practiceSetSize('full')">⛶ Full</button>
+        </div>
         <div id="practiceClock" class="text-6xl sm:text-7xl font-black tabular-nums text-emerald-300">00:45:00</div>
         <div class="h-2 rounded-full bg-zinc-800 overflow-hidden"><div id="practiceBar" class="h-full bg-emerald-500" style="width:0%"></div></div>
         <p id="practiceRunStatus" class="text-xs text-zinc-300"></p>
@@ -894,6 +926,257 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
     </div>
   </div>
 
+<script id="timerAlertJs">
+/* TimerAlert: alarm (sound + vibration + notification), screen-awake aur background keep-alive. */
+(function () {
+  'use strict';
+  var media = null, silentUrl = null, alarmUrl = null, wake = null, audioCtx = null;
+  var tracked = {}, fired = {}, ringing = false, primed = false;
+  var vibTimer = null, autoStop = null, titleTimer = null, fbTimer = null, overlay = null;
+  var origTitle = document.title;
+
+  function safe(fn) { return function () { try { return fn.apply(this, arguments); } catch (e) {} }; }
+
+  function wav(samples, rate) {
+    var buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+    function w(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+    w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, samples.length * 2, true);
+    new Int16Array(buf, 44).set(samples);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  function buildSilent() {
+    var n = 16000, a = new Int16Array(n);
+    for (var i = 0; i < n; i++) a[i] = (i % 2) ? 3 : -3; // inaudible, but keeps the page "playing audio"
+    return wav(a, 8000);
+  }
+  function buildAlarm() {
+    var rate = 8000, n = 12800, a = new Int16Array(n), starts = [0, 0.25, 0.5, 0.75], len = 0.16;
+    for (var b = 0; b < starts.length; b++) {
+      var s0 = Math.floor(starts[b] * rate), s1 = Math.floor((starts[b] + len) * rate);
+      for (var i = s0; i < s1 && i < n; i++) {
+        var t = (i - s0) / rate, env = Math.min(1, (i - s0) / (0.01 * rate), (s1 - i) / (0.02 * rate));
+        var v = 0.6 * Math.sin(2 * Math.PI * 1760 * t) + 0.4 * Math.sin(2 * Math.PI * 880 * t);
+        a[i] = Math.round(v * env * 0.9 * 32767);
+      }
+    }
+    return wav(a, rate);
+  }
+  function ensureMedia() {
+    if (!media) { media = new Audio(); media.preload = 'auto'; }
+    if (!silentUrl) silentUrl = buildSilent();
+    if (!alarmUrl) alarmUrl = buildAlarm();
+    return media;
+  }
+  function setSession(title) {
+    try {
+      if ('mediaSession' in navigator && window.MediaMetadata) {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: title, artist: 'Mission 25 Jan', album: 'Study Timer' });
+      }
+    } catch (e) {}
+  }
+  function playSilent() {
+    ensureMedia();
+    if (media.getAttribute('data-mode') === 'silent' && !media.paused) return;
+    media.setAttribute('data-mode', 'silent');
+    media.src = silentUrl; media.loop = true;
+    var p = media.play(); if (p && p.catch) p.catch(function () {});
+    setSession('Timer chal raha hai');
+  }
+  function acquireWake() {
+    try {
+      if (!navigator.wakeLock || wake) return;
+      navigator.wakeLock.request('screen').then(function (l) {
+        wake = l; l.addEventListener('release', function () { if (wake === l) wake = null; });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function releaseWake() { try { if (wake) { wake.release(); wake = null; } } catch (e) {} }
+  function anyTracked() { for (var k in tracked) if (tracked[k]) return true; return false; }
+  function syncRuntime() {
+    if (anyTracked()) { acquireWake(); if (primed && !ringing) playSilent(); }
+    else {
+      releaseWake();
+      if (!ringing && media) { try { media.pause(); } catch (e) {} media.removeAttribute('data-mode'); }
+    }
+  }
+
+  var prime = safe(function () {
+    primed = true;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (C) { if (!audioCtx) audioCtx = new C(); if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {}); }
+    } catch (e) {}
+    try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+    if (ringing) return;
+    ensureMedia();
+    if (media.paused) {
+      media.setAttribute('data-mode', 'silent'); media.src = silentUrl; media.loop = true;
+      var p = media.play(); if (p && p.catch) p.catch(function () {});
+    }
+  });
+
+  var track = safe(function (id, endsAt, label) {
+    var t = tracked[id];
+    if (!endsAt) { if (t) { clearTimeout(t.to); delete tracked[id]; syncRuntime(); } return; }
+    if (t && t.endsAt === endsAt) { if (label) t.label = label; return; }
+    if (t) clearTimeout(t.to);
+    t = tracked[id] = { endsAt: endsAt, label: label || 'Time up!', to: null };
+    t.to = setTimeout(function () { fire(id, endsAt, t.label); }, Math.max(0, endsAt - Date.now()) + 50);
+    syncRuntime();
+  });
+
+  var fire = safe(function (id, endsAt, label) {
+    var key = id + ':' + endsAt;
+    if (fired[key]) return;
+    fired[key] = 1;
+    var t = tracked[id];
+    if (t && t.endsAt === endsAt) { clearTimeout(t.to); delete tracked[id]; }
+    ring(label || 'Time up!');
+    syncRuntime();
+  });
+
+  var check = safe(function () {
+    var now = Date.now();
+    Object.keys(tracked).forEach(function (id) { var t = tracked[id]; if (t && t.endsAt <= now) fire(id, t.endsAt, t.label); });
+    if (ringing && media && media.paused) { var p = media.play(); if (p && p.catch) p.catch(function () {}); }
+  });
+
+  function vib() { try { if (navigator.vibrate) navigator.vibrate([600, 200, 600, 200, 900]); } catch (e) {} }
+  function webAudioAlarm() {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && C) audioCtx = new C();
+      if (!audioCtx) return;
+      if (audioCtx.resume) audioCtx.resume();
+      clearInterval(fbTimer);
+      var beep = function () {
+        var now = audioCtx.currentTime;
+        for (var i = 0; i < 4; i++) {
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = now + i * 0.25;
+          o.type = 'square'; o.frequency.value = 1500;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+          o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0 + 0.17);
+        }
+      };
+      beep(); fbTimer = setInterval(beep, 1800);
+    } catch (e) {}
+  }
+  function startAlarmSound() {
+    try {
+      ensureMedia();
+      media.setAttribute('data-mode', 'alarm');
+      media.src = alarmUrl; media.loop = true; media.volume = 1;
+      var p = media.play();
+      if (p && p.catch) p.catch(function () { webAudioAlarm(); });
+    } catch (e) { webAudioAlarm(); }
+    setSession("⏰ Time's up!");
+  }
+  function notify(label) {
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        var n = new Notification("⏰ Time's up!", { body: label, tag: 'study-timer', renotify: true, requireInteraction: true, vibrate: [600, 200, 600] });
+        n.onclick = function () { try { window.focus(); } catch (e) {} n.close(); };
+      }
+    } catch (e) {}
+  }
+  function showOverlay(label) {
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'timerAlarmOverlay';
+      overlay.setAttribute('role', 'alertdialog');
+      overlay.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:rgba(5,5,7,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;color:#fff;font-family:Inter,system-ui,sans-serif';
+      overlay.innerHTML = '<div style="font-size:72px;line-height:1">⏰</div>' +
+        '<div style="font-size:32px;font-weight:900;color:#fb7185">Time up!</div>' +
+        '<div id="timerAlarmMsg" style="font-size:18px;color:#d4d4d8;max-width:520px;word-break:break-word"></div>' +
+        '<button id="timerAlarmStop" type="button" style="margin-top:8px;padding:18px 40px;border-radius:18px;border:0;background:#e11d48;color:#fff;font-size:20px;font-weight:900;cursor:pointer">■ Stop Alarm</button>';
+      document.body.appendChild(overlay);
+      overlay.querySelector('#timerAlarmStop').addEventListener('click', function () { stopRing(); });
+    }
+    overlay.querySelector('#timerAlarmMsg').textContent = label;
+    overlay.style.display = 'flex';
+  }
+  function ring(label) {
+    if (ringing) { if (overlay) overlay.querySelector('#timerAlarmMsg').textContent = label; return; }
+    ringing = true;
+    showOverlay(label);
+    startAlarmSound();
+    vib(); vibTimer = setInterval(vib, 2800);
+    notify(label);
+    var on = false;
+    titleTimer = setInterval(function () { on = !on; document.title = on ? "⏰ Time up!" : origTitle; }, 1000);
+    autoStop = setTimeout(function () { stopRing(); }, 180000);
+  }
+  var stopRing = safe(function () {
+    if (!ringing) return;
+    ringing = false;
+    clearTimeout(autoStop); clearInterval(vibTimer); clearInterval(fbTimer); clearInterval(titleTimer);
+    document.title = origTitle;
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    if (overlay) overlay.style.display = 'none';
+    if (media) { try { media.pause(); } catch (e) {} media.removeAttribute('data-mode'); }
+    syncRuntime();
+  });
+
+  function toast(msg) {
+    var t = document.getElementById('timerAlertToast');
+    if (!t) {
+      t = document.createElement('div'); t.id = 'timerAlertToast';
+      t.style.cssText = 'position:fixed;left:12px;right:12px;bottom:16px;z-index:2147482000;background:#18181b;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 14px;font:600 13px Inter,system-ui,sans-serif;text-align:center';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 9000);
+  }
+  var test = safe(function () {
+    prime();
+    var msg = [];
+    if (!navigator.vibrate) {
+      msg.push('❌ Is browser/phone mein vibration support hi nahi hai (iPhone/Safari par ye kaam nahi karta). Sirf sound milega.');
+    } else {
+      var ok = navigator.vibrate([400, 150, 400, 150, 600]);
+      msg.push(ok ? '✅ Vibration command bhej diya gaya — agar phone nahi hila to phone ki settings dekho: Silent/Vibrate mode, Do Not Disturb, Battery Saver, aur Settings › Sound › Vibration/haptic ON ho.' : '⚠️ Browser ne vibration block kar diya. Page par ek baar tap karke dubara try karo.');
+    }
+    msg.push('🔊 Alarm sound 3 sec ke liye bajega.');
+    toast(msg.join('  '));
+    ringTest();
+  });
+  function ringTest() {
+    ensureMedia();
+    media.setAttribute('data-mode', 'alarm'); media.src = alarmUrl; media.loop = true; media.volume = 1;
+    var p = media.play(); if (p && p.catch) p.catch(function () { webAudioAlarm(); });
+    setTimeout(function () {
+      if (ringing) return;
+      try { media.pause(); } catch (e) {} media.removeAttribute('data-mode'); clearInterval(fbTimer); syncRuntime();
+    }, 3000);
+  }
+
+  var enterFS = safe(function () {
+    var el = document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (fn && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      var r = fn.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(function () {});
+    }
+  });
+  var exitFS = safe(function () {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      var fn = document.exitFullscreen || document.webkitExitFullscreen;
+      var r = fn && fn.call(document); if (r && r.catch) r.catch(function () {});
+    }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    if (anyTracked() || ringing) acquireWake();
+    check();
+  });
+
+  window.TimerAlert = { prime: prime, track: track, fire: fire, check: check, stop: stopRing, enterFS: enterFS, exitFS: exitFS, test: test };
+})();
+</script>
   <script>
     (function () {
       'use strict';
@@ -931,6 +1214,7 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
             ? 'Time up! Great focus session.'
             : (quickFocusRunning ? 'Focus session chal raha hai.' : 'Padhai ke liye apna focus time set karo.');
         }
+        TimerAlert.track('focus', quickFocusRunning ? quickFocusEndsAt : null, focusAlertLabel());
       }
 
       function stopQuickFocusInterval() {
@@ -938,14 +1222,28 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         quickFocusInterval = null;
       }
 
+      function focusAlertLabel() {
+        var s = generatedStudySession;
+        if (s && !s.finished) {
+          var st = s.steps[s.index];
+          if (st) return st.isBreak ? 'Break khatam! Wapas padhai par.' : 'Study block complete: ' + st.label;
+        }
+        var t = document.getElementById('focusFullscreenTask');
+        var tag = t && t.textContent ? t.textContent.trim() : '';
+        return tag ? 'Time up! ' + tag.slice(0, 60) : 'Time up! Focus session complete.';
+      }
+
       function updateQuickFocusCountdown() {
         if (!quickFocusRunning || quickFocusEndsAt === null) return;
         quickFocusRemainingSeconds = Math.max(0, Math.ceil((quickFocusEndsAt - Date.now()) / 1000));
         if (quickFocusRemainingSeconds <= 0) {
+          var endedAt = quickFocusEndsAt;
+          var endedLabel = focusAlertLabel();
           quickFocusRemainingSeconds = 0;
           quickFocusRunning = false;
           quickFocusEndsAt = null;
           stopQuickFocusInterval();
+          TimerAlert.fire('focus', endedAt, endedLabel);
           if (generatedStudySession && !generatedStudySession.finished) handleGeneratedStudyStepComplete();
         }
         renderQuickFocusTimer();
@@ -993,6 +1291,7 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
       };
 
       window.toggleQuickFocusTimer = function () {
+        TimerAlert.prime();
         if (quickFocusRunning) {
           var activeEndAt = quickFocusEndsAt;
           updateQuickFocusCountdown();
@@ -1151,6 +1450,7 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
       }
 
       window.startGeneratedStudySession = function () {
+        TimerAlert.prime();
         var target = store && store.phase1Target;
         var schedule = target && Array.isArray(target.checklistPlan) ? target.checklistPlan : [];
         var steps = schedule.map(function (entry) {
@@ -1172,6 +1472,7 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         var setup = document.getElementById('focusFullscreenSetup');
         var minimal = document.getElementById('focusFullscreenMinimal');
         if (panel) panel.classList.remove('hidden');
+        resetFocusSize();
         if (setup) setup.classList.add('hidden');
         if (minimal) minimal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
@@ -1361,6 +1662,22 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         });
       };
 
+      function resetFocusSize() {
+        var p = document.getElementById('focusFullscreen');
+        var b = document.getElementById('focusSizeBtn');
+        if (p) p.classList.remove('focus-compact');
+        if (b) b.textContent = '⤡ Small';
+      }
+      window.toggleFocusSize = function () {
+        var p = document.getElementById('focusFullscreen');
+        if (!p) return;
+        var compact = p.classList.toggle('focus-compact');
+        var b = document.getElementById('focusSizeBtn');
+        if (b) b.textContent = compact ? '⤢ Full' : '⤡ Small';
+        if (compact) { document.body.style.overflow = ''; exitBrowserFullscreen(); }
+        else { document.body.style.overflow = 'hidden'; enterBrowserFullscreen(); }
+      };
+
       window.startFullscreenFocusSession = function () {
         // Apply the chosen duration before starting; validation remains in setQuickFocusCustom.
         if (window.applyFullscreenFocusTime() === false) return;
@@ -1391,6 +1708,7 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         if (setup) setup.classList.toggle('hidden', !!hasGeneratedSession);
         if (minimal) minimal.classList.toggle('hidden', !hasGeneratedSession);
         if (panel) panel.classList.remove('hidden');
+        resetFocusSize();
         window.rotateFocusDisplay(0);
         document.body.style.overflow = 'hidden';
         var _rot2 = document.getElementById('focusFullscreenRotator'); if (_rot2) _rot2.classList.toggle('has-dock', !!hasGeneratedSession);
@@ -1405,6 +1723,7 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         // Leaving the timer screen must never leave a timer silently running.
         try { if (quickFocusRunning) window.toggleQuickFocusTimer(); } catch (e) {}
         if (panel) panel.classList.add('hidden');
+        resetFocusSize();
         document.body.style.overflow = '';
         exitBrowserFullscreen();
       };
@@ -1723,6 +2042,7 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         document.getElementById('practiceRun').classList.add('hidden');
         document.getElementById('practiceModal').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
+        practiceSetSize('normal');
         setPracticeMinutes(45);
       };
 
@@ -1748,9 +2068,9 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         practiceState.left = Math.max(0, Math.round((practiceState.endsAt - Date.now()) / 1000));
         renderPracticeClock();
         if (practiceState.left <= 0) {
+          var _pEnd = practiceState.endsAt;
           stopPracticeTimer();
-          try { playRightSound(); } catch (e) {}
-          try { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch (e) {}
+          TimerAlert.fire('practice', _pEnd, '⏰ Practice time up! Pen neeche rakho, ab answers check karo.');
           document.getElementById('practiceRunStatus').textContent = '⏰ Time up! Pen neeche rakho, ab answers check karo aur galtiyan error notebook mein likho.';
         }
       }
@@ -1760,12 +2080,14 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         document.getElementById('practiceClock').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
         document.getElementById('practiceBar').style.width = Math.round((1 - l / total) * 100) + '%';
       }
-      function stopPracticeTimer() { if (practiceState.timerId) { clearInterval(practiceState.timerId); practiceState.timerId = null; } practiceState.running = false; }
+      function stopPracticeTimer() { if (practiceState.timerId) { clearInterval(practiceState.timerId); practiceState.timerId = null; } practiceState.running = false; TimerAlert.track('practice', null); }
 
       window.startChapterPractice = function () {
         practiceState.left = practiceState.minutes * 60;
         practiceState.endsAt = Date.now() + practiceState.left * 1000;
         practiceState.running = true;
+        TimerAlert.prime();
+        TimerAlert.track('practice', practiceState.endsAt, '⏰ Practice time up! Pen neeche rakho, ab answers check karo.');
         document.getElementById('practiceSetup').classList.add('hidden');
         document.getElementById('practiceRun').classList.remove('hidden');
         document.getElementById('practiceRunStatus').textContent = 'Solve karo — time ke saath. Pehle easy (MCQ) phir baaki.';
@@ -1782,13 +2104,27 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         if (practiceState.running) { stopPracticeTimer(); btn.textContent = '▶ Resume'; }
         else if (practiceState.left > 0) {
           practiceState.endsAt = Date.now() + practiceState.left * 1000; practiceState.running = true;
+          TimerAlert.prime(); TimerAlert.track('practice', practiceState.endsAt, '⏰ Practice time up! Pen neeche rakho, ab answers check karo.');
           practiceState.timerId = setInterval(tickPractice, 1000); btn.textContent = '⏸ Pause';
         }
       };
       window.closeChapterPractice = function () {
         stopPracticeTimer();
+        practiceSetSize('normal');
         document.getElementById('practiceModal').classList.add('hidden');
         document.body.style.overflow = '';
+      };
+      window.practiceSetSize = function (mode) {
+        var m = document.getElementById('practiceModal');
+        if (!m) return;
+        m.classList.remove('pm-full', 'pm-mini');
+        if (mode === 'full') m.classList.add('pm-full');
+        if (mode === 'mini') m.classList.add('pm-mini');
+        document.body.style.overflow = (mode === 'mini') ? '' : 'hidden';
+        if (mode === 'full') TimerAlert.enterFS(); else TimerAlert.exitFS();
+        Array.prototype.forEach.call(document.querySelectorAll('[data-psz]'), function (b) {
+          b.classList.toggle('on', b.getAttribute('data-psz') === mode);
+        });
       };
 
       // ===== Complaint box =====
@@ -4441,26 +4777,31 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
 
       let breakTimerId = null;
       let breakSecondsLeft = 300;
+      let breakEndsAt = 0;
 
       window.openBreakPrompt = function openBreakPrompt() {
         const modal = document.getElementById('breakModal');
         if (!modal) return;
         modal.classList.remove('hidden');
         breakSecondsLeft = 300;
+        breakEndsAt = Date.now() + 300000;
+        TimerAlert.prime();
+        TimerAlert.track('break', breakEndsAt, 'Break khatam! Wapas padhai shuru karo.');
         updateBreakModalText();
         clearInterval(breakTimerId);
-        breakTimerId = setInterval(function () {
-          breakSecondsLeft -= 1;
-          if (breakSecondsLeft <= 0) {
-            breakSecondsLeft = 0;
-            updateBreakModalText();
-            clearInterval(breakTimerId);
-            playRightSound();
-            return;
-          }
-          updateBreakModalText();
-        }, 1000);
+        breakTimerId = setInterval(breakTick, 1000);
       };
+
+      function breakTick() {
+        if (!breakTimerId) return;
+        breakSecondsLeft = Math.max(0, Math.ceil((breakEndsAt - Date.now()) / 1000));
+        updateBreakModalText();
+        if (breakSecondsLeft <= 0) {
+          clearInterval(breakTimerId);
+          breakTimerId = null;
+          TimerAlert.fire('break', breakEndsAt, 'Break khatam! Wapas padhai shuru karo.');
+        }
+      }
 
       function updateBreakModalText() {
         const el = document.getElementById('breakCountdownText');
@@ -4470,6 +4811,7 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
       window.closeBreakModal = function closeBreakModal() {
         clearInterval(breakTimerId);
         breakTimerId = null;
+        TimerAlert.track('break', null);
         const modal = document.getElementById('breakModal');
         if (modal) modal.classList.add('hidden');
       };
@@ -4618,22 +4960,14 @@ html.ld-busy body>*:not(#ldGate):not(#ldIntro){visibility:hidden}
         return paused;
       }
       window.pauseAllTimers = pauseAllTimers;
-      window.addEventListener('pagehide', function () { pauseAllTimers(); });
-
+      // Timers ab screen off / app switch par pause nahi hote: end time Date.now() se nikalta hai,
+      // aur wapas aate hi (ya time pe) alarm bajta hai.
       document.addEventListener('visibilitychange', function () {
-        if (document.hidden) {
-          if (pauseAllTimers()) timersAutoPaused = true;
-          advanceTimerByElapsedSeconds();
-          saveStore();
-        } else if (timersAutoPaused) {
-          timersAutoPaused = false;
-          showBanner('Aap page se bahar gaye the, isliye timer pause ho gaya. Wapas shuru karne ke liye Resume / timer par tap karo.');
-        } else {
-          const bucket = getActiveBucket();
-          if (bucket.session.started && !bucket.timer.paused && !bucket.timer.timeUp) {
-            advanceTimerByElapsedSeconds();
-          }
-        }
+        if (document.hidden) { try { saveStore(); } catch (e) {} return; }
+        try { updateQuickFocusCountdown(); } catch (e) {}
+        try { if (practiceState && practiceState.running) tickPractice(); } catch (e) {}
+        try { if (breakTimerId) breakTick(); } catch (e) {}
+        try { TimerAlert.check(); } catch (e) {}
       });
 
       window.addEventListener('beforeunload', function () {
